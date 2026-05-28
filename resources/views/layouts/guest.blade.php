@@ -11,13 +11,13 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
-    <!-- Scripts -->
+    <!-- Styles & Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="font-sans antialiased bg-[#0d0000]" style="font-family: 'Segoe UI', Arial, Helvetica, sans-serif;">
-    <div class="min-h-screen flex items-center justify-center">
-        <div class="w-full max-w-[1400px] rounded-2xl shadow-2xl overflow-hidden">
+<body class="font-sans antialiased bg-gray-900 text-gray-100" style="font-family: 'Segoe UI', Arial, Helvetica, sans-serif;">
+    <div class="min-h-screen flex items-center justify-center p-6">
+        <div class="w-full max-w-[1400px] rounded-2xl shadow-2xl overflow-hidden bg-white">
             {{ $slot }}
         </div>
     </div>
