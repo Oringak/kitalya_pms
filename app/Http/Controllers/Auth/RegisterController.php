@@ -1,25 +1,52 @@
-use Illuminate\Support\Facades\Hash;
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
-public function store(Request $request)
+class RegisterController extends Controller
 {
-    // ✅ Validate incoming registration data
-    $validated = $request->validate([
-        'username' => ['required', 'string', 'max:255', 'unique:users'],
-        'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-        'password' => ['required', 'string', 'min:6', 'confirmed'],
-    ]);
+    /**
+     * Handle registration request from the multi-step form.
+     */
+    public function store(Request $request)
+    {
+        try {
+            // ✅ Validate incoming registration data
+            $validated = $request->validate([
+                'username' => ['required', 'string', 'max:255', 'unique:users'],
+                'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+                'password' => ['required', 'string', 'min:6', 'confirmed'],
+            ]);
 
-    // ✅ Create new user with hashed password
-    User::create([
-        'username' => $validated['username'],
-        'email' => $validated['email'],
-        'password' => Hash::make($validated['password']),
-    ]);
+            // ✅ Create new user with hashed password
+            User::create([
+                'username' => $validated['username'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+            ]);
 
-    // ✅ Redirect with success message
-    return redirect()
-        ->route('login')
-        ->with('success', 'Registration successful! Please log in to continue.');
+            // ✅ Return JSON success response for AJAX
+            return response()->json([
+                'success' => true,
+                'message' => 'Registration successful! Redirecting to login...'
+            ]);
+        } catch (ValidationException $e) {
+            // ❌ Validation failed — send reason
+            return response()->json([
+                'success' => false,
+                'message' => $e->validator->errors()->first()
+            ]);
+        } catch (\Exception $e) {
+            // ❌ Other errors (e.g., DB issue)
+            return response()->json([
+                'success' => false,
+                'message' => 'Registration failed: ' . $e->getMessage()
+            ]);
+        }
+    }
 }
